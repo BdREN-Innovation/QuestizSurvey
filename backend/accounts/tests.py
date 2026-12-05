@@ -613,6 +613,7 @@ class ClientIpResolutionTests(TestCase):
     CACHES=TEST_CACHES,
     STRIPE_SECRET_KEY="sk_test_admin",
 )
+@override_settings(BILLING_MODE="local")
 class AdminApiTests(TestCase):
     def setUp(self):
         cache.clear()

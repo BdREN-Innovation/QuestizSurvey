@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -9,6 +9,7 @@ from surveys.models import Question, Survey
 User = get_user_model()
 
 
+@override_settings(BILLING_MODE="local")
 class QuestionTypeSerializationTests(TestCase):
     choice_based_types = {
         Question.QuestionType.MULTIPLE_CHOICE_SINGLE,

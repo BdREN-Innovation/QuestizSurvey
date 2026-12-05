@@ -24,6 +24,7 @@ from surveys.models import Collector, Page, Question, Survey, SurveyResponse
 User = get_user_model()
 
 
+@override_settings(BILLING_MODE="local")
 class SubscriptionApiAndLimitsTests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -200,6 +201,7 @@ class SubscriptionApiAndLimitsTests(TestCase):
     STRIPE_PUBLISHABLE_KEY="pk_test_123",
     STRIPE_WEBHOOK_SECRET="whsec_test_123",
 )
+@override_settings(BILLING_MODE="local")
 class StripePaymentTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -552,6 +554,7 @@ class StripePaymentTests(TestCase):
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
 )
+@override_settings(BILLING_MODE="local")
 class BkashServiceTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -691,6 +694,7 @@ class BkashServiceTests(TestCase):
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
 )
+@override_settings(BILLING_MODE="local")
 class BkashPaymentTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -1282,6 +1286,7 @@ class BkashPaymentTests(TestCase):
         self.assertEqual(transaction_record.status, BkashTransaction.Status.EXPIRED)
 
 
+@override_settings(BILLING_MODE="local")
 class SubscriptionEventMigrationTestCase(TransactionTestCase):
     migrate_from = [("subscriptions", "0002_usersubscription_cancel_at_period_end_and_more")]
     migrate_to = [("subscriptions", "0003_subscriptionevent")]

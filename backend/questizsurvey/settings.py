@@ -538,9 +538,9 @@ BKASH_BASE_URL = os.environ.get(
     "https://tokenized.sandbox.bka.sh/v1.2.0-beta",
 )
 
-# Billing: "local" (Stripe/bKash checkout in Questiz) or "bdren" (plans and payments live on
-# bdren.ai; Questiz reads each person's limits from the bdren.ai allowance API). Defaults to
-# "bdren" when a bdren.ai product key is configured. See subscriptions/bdren.py.
+# Billing: "bdren" (default; plans and payments live on bdren.ai and Questiz reads each person's
+# limits from the bdren.ai allowance API) or "local" (Stripe/bKash checkout in Questiz).
+# See subscriptions/bdren.py.
 BDREN_API_URL = os.environ.get("BDREN_API_URL", "").strip().rstrip("/")
 BDREN_PRODUCT_API_KEY = os.environ.get("BDREN_PRODUCT_API_KEY", "").strip()
 BDREN_PRODUCT_SLUG = os.environ.get("BDREN_PRODUCT_SLUG", "questiz").strip()
@@ -553,30 +553,12 @@ BDREN_ALLOWANCE_CACHE_SECONDS = env_int("BDREN_ALLOWANCE_CACHE_SECONDS", 600, mi
 BDREN_ALLOWANCE_STALE_SECONDS = env_int(
     "BDREN_ALLOWANCE_STALE_SECONDS", 24 * 3600, minimum=60
 )
-BILLING_MODE = (
-    os.environ.get("BILLING_MODE", "bdren" if BDREN_PRODUCT_API_KEY else "local")
-    .strip()
-    .lower()
-)
+# In-app payments are off unless BILLING_MODE=local is set explicitly. Without the bdren.ai
+# values (or without SSO) Questiz cannot ask bdren.ai, so everyone gets the Free plan's limits;
+# the subscriptions app logs a warning at startup in that case.
+BILLING_MODE = os.environ.get("BILLING_MODE", "bdren").strip().lower()
 if BILLING_MODE not in {"local", "bdren"}:
     raise ImproperlyConfigured("BILLING_MODE must be 'local' or 'bdren'.")
-if BILLING_MODE == "bdren":
-    _missing_bdren = [
-        name
-        for name, value in (
-            ("BDREN_API_URL", BDREN_API_URL),
-            ("BDREN_PRODUCT_API_KEY", BDREN_PRODUCT_API_KEY),
-        )
-        if not value
-    ]
-    if _missing_bdren:
-        raise ImproperlyConfigured(
-            "BILLING_MODE is 'bdren' but these are not set: " + ", ".join(_missing_bdren)
-        )
-    if not SSO_ENABLED:
-        raise ImproperlyConfigured(
-            "BILLING_MODE 'bdren' needs bdren.ai sign-in (SSO_ENABLED) to know who each user is."
-        )
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
 AUDIT_LOG_LEVEL = os.environ.get("AUDIT_LOG_LEVEL", "INFO")

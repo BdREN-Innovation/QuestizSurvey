@@ -275,3 +275,28 @@ class LocalModeUnchangedTests(TestCase):
         plan = LicenseService.get_effective_plan(user)
         self.assertEqual(plan.slug, "free")
         self.assertEqual(len(responses.calls), 0)
+
+
+@override_settings(
+    CACHES=LOCMEM, BILLING_MODE="bdren", BDREN_API_URL="", BDREN_PRODUCT_API_KEY="", SSO_ENABLED=False
+)
+class BdrenNotConnectedTests(TestCase):
+    """The default: payments off even before bdren.ai is configured; everyone gets Free."""
+
+    @responses.activate
+    def test_payments_refused_and_free_limits_without_calls(self):
+        from .apps import bdren_billing_check
+
+        user = User.objects.create_user(username="n", email="n@example.com", password="TestPass123!")
+        client = APIClient()
+        client.force_authenticate(user)
+        pro = Plan.objects.get(slug="pro")
+        response = client.post(
+            "/api/payments/stripe/create-checkout/",
+            {"plan_id": str(pro.id), "billing_cycle": "monthly"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_410_GONE)
+        self.assertEqual(LicenseService.get_effective_plan(user).slug, "free")
+        self.assertEqual(len(responses.calls), 0)
+        self.assertEqual([w.id for w in bdren_billing_check(None)], ["subscriptions.W001"])

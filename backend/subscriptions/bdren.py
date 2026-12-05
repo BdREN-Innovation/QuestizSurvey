@@ -60,6 +60,27 @@ def is_bdren_mode():
     return getattr(settings, "BILLING_MODE", MODE_LOCAL) == MODE_BDREN
 
 
+def is_connected():
+    """Whether Questiz can ask bdren.ai at all (API, product key and SSO configured)."""
+    return bool(
+        getattr(settings, "BDREN_API_URL", "")
+        and getattr(settings, "BDREN_PRODUCT_API_KEY", "")
+        and getattr(settings, "SSO_ENABLED", False)
+    )
+
+
+def missing_settings():
+    return [
+        name
+        for name, ok in (
+            ("BDREN_API_URL", getattr(settings, "BDREN_API_URL", "")),
+            ("BDREN_PRODUCT_API_KEY", getattr(settings, "BDREN_PRODUCT_API_KEY", "")),
+            ("SSO_ENABLED", getattr(settings, "SSO_ENABLED", False)),
+        )
+        if not ok
+    ]
+
+
 def manage_url():
     return getattr(settings, "BDREN_UPGRADE_URL", "") or ""
 
@@ -233,6 +254,8 @@ def get_allowance(user, *, id_token="", force=False):
     ETag. When bdren.ai cannot be reached the last answer is kept for at most
     ``BDREN_ALLOWANCE_STALE_SECONDS``.
     """
+    if not is_connected():
+        return None
     identity = _identity_for(user)
     if identity is None:
         return None
