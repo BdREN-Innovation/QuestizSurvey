@@ -546,7 +546,7 @@ BDREN_PRODUCT_API_KEY = os.environ.get("BDREN_PRODUCT_API_KEY", "").strip()
 BDREN_PRODUCT_SLUG = os.environ.get("BDREN_PRODUCT_SLUG", "questiz").strip()
 BDREN_WEBHOOK_SECRET = os.environ.get("BDREN_WEBHOOK_SECRET", "").strip()
 BDREN_UPGRADE_URL = os.environ.get(
-    "BDREN_UPGRADE_URL", "https://bdren.ai/profile/billing"
+    "BDREN_UPGRADE_URL", "https://bdren.ai/pricing#subscribe"
 ).strip()
 BDREN_HTTP_TIMEOUT = env_int("BDREN_HTTP_TIMEOUT", 5, minimum=1)
 BDREN_ALLOWANCE_CACHE_SECONDS = env_int("BDREN_ALLOWANCE_CACHE_SECONDS", 600, minimum=0)
