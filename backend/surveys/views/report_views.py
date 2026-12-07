@@ -3,7 +3,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from surveys.models import SavedReport
+from surveys.models import AIUse, SavedReport
 from surveys.serializers import SavedReportSerializer
 from surveys.services import (
     AIServiceConfigurationError,
@@ -124,4 +124,5 @@ class PublicSavedReportQuestionInsightsView(PublicSavedReportDataView):
             )
             return Response({"detail": detail}, status=response_status)
 
+        AIUse.objects.create(user_id=report.survey.user_id, task_type=AIUse.Task.REPORT)
         return Response(data, status=status.HTTP_200_OK)

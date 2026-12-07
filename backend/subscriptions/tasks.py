@@ -1,3 +1,7 @@
+import logging
+from datetime import timedelta
+
+import requests
 from celery import shared_task
 from django.conf import settings
 from django.core.cache import cache
@@ -6,10 +10,12 @@ from django.db import transaction
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
 
-from . import bdren
+from . import bdren, usage_report
 from .bkash_service import BkashService, BkashServiceError
 from .models import BkashTransaction, UserSubscription
 from .services import LicenseService
+
+logger = logging.getLogger(__name__)
 
 REMINDER_CACHE_PREFIX = "subscriptions:bkash:renewal-reminder"
 
@@ -192,3 +198,19 @@ def expire_stale_bkash_transactions():
         expired_count += 1
 
     return expired_count
+
+
+@shared_task
+def report_usage_to_bdren():
+    """Hourly: send yesterday and today to bdren.ai's daily usage report (both replace, so repeats are safe)."""
+    if not (bdren.is_bdren_mode() and bdren.is_connected()):
+        return {"skipped": True}
+    day = usage_report.today()
+    results = []
+    for each in (day - timedelta(days=1), day):
+        try:
+            results.append(usage_report.report_day(each))
+        except (requests.RequestException, usage_report.ReportFailed, ValueError) as exc:
+            logger.warning("Survey usage report for %s failed: %s", each.isoformat(), exc)
+            results.append({"day": each.isoformat(), "failed": True})
+    return {"skipped": False, "days": results}

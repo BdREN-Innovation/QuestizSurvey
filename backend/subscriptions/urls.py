@@ -9,6 +9,7 @@ from .bkash_views import (
 from .views import CurrentSubscriptionView, PlanListView, SubscriptionUsageView
 from .views import (
     SubscriptionCancelView,
+    bdren_usage_summary_view,
     bdren_webhook_view,
     billing_config_view,
     local_billing_only,
@@ -27,6 +28,7 @@ app_name = "subscriptions"
 urlpatterns = [
     path("billing/config/", billing_config_view, name="billing-config"),
     path("billing/bdren/webhook/", bdren_webhook_view, name="bdren-webhook"),
+    path("billing/bdren/usage-summary/", bdren_usage_summary_view, name="bdren-usage-summary"),
     path("plans/", PlanListView.as_view(), name="plan-list"),
     path(
         "subscription/", CurrentSubscriptionView.as_view(), name="subscription-detail"

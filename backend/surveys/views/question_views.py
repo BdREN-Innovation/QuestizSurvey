@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 
 from subscriptions.services import LicenseService
-from surveys.models import Page, Question
+from surveys.models import AIUse, Page, Question
 from surveys.services import (
     AIService,
     AIServiceConfigurationError,
@@ -181,6 +181,7 @@ class QuestionViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 
+        AIUse.objects.create(user=request.user, task_type=AIUse.Task.QUESTION)
         return Response(
             {
                 "improved_text": improved_text,

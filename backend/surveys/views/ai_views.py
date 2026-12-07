@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
-from surveys.models import AIChatMessage, AIChatSession
+from surveys.models import AIChatMessage, AIChatSession, AIUse
 from surveys.serializers import (
     AIChatMessageCreateSerializer,
     AIChatMessageSerializer,
@@ -102,6 +102,7 @@ class SurveyAISummaryView(SurveyAIBaseView):
             )
             return Response({"detail": detail}, status=response_status)
 
+        AIUse.objects.create(user=request.user, task_type=AIUse.Task.REPORT)
         return Response(data, status=status.HTTP_200_OK)
 
 
@@ -170,5 +171,6 @@ class SurveyAIChatMessageCreateView(SurveyAIBaseView):
             )
             return Response({"detail": detail}, status=response_status)
 
+        AIUse.objects.create(user=request.user, task_type=AIUse.Task.CHAT)
         response_serializer = AIChatMessageSerializer(assistant_message)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)

@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
+from surveys.models import AIUse
 from surveys.services import (
     AIServiceConfigurationError,
     AIServiceRequestError,
@@ -101,6 +102,7 @@ class SurveyAnalyticsQuestionInsightsView(SurveyAnalyticsBaseView):
             )
             return Response({"detail": detail}, status=response_status)
 
+        AIUse.objects.create(user=request.user, task_type=AIUse.Task.REPORT)
         return Response(data, status=status.HTTP_200_OK)
 
 

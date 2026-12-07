@@ -9,10 +9,12 @@ from .question import Question
 from .report import SavedReport
 from .response import SurveyResponse
 from .survey import Survey
+from .usage import AIUse
 
 __all__ = [
     "Answer",
     "AIChatMessage",
+    "AIUse",
     "AIChatSession",
     "Choice",
     "Collector",
