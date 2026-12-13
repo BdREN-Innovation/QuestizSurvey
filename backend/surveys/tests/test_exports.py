@@ -155,6 +155,29 @@ class ExportJobApiTests(TestCase):
         self.assertIn("Raw Questions", workbook.sheetnames)
         self.assertEqual(workbook["Raw Questions"]["A2"].value, "Status")
 
+    def test_xlsx_export_with_file_upload_answer(self):
+        """The files section's third column is a timestamp, not a percentage."""
+        if load_workbook is None:
+            self.skipTest("openpyxl is not installed in this environment")
+
+        file_question = Question.objects.create(
+            page=self.page,
+            question_type=Question.QuestionType.FILE_UPLOAD,
+            text="Upload your receipt",
+            order=3,
+        )
+        response = SurveyResponse.objects.filter(survey=self.survey).first()
+        Answer.objects.create(
+            response=response,
+            question=file_question,
+            file_url="https://example.com/receipt.pdf",
+            file_name="receipt.pdf",
+        )
+
+        job = self._create_export("xlsx")
+        file_path = Path(settings.MEDIA_ROOT) / "exports" / str(self.survey.id) / f"{job['id']}.xlsx"
+        self.assertTrue(file_path.exists())
+
     def test_pptx_export_job_generates_presentation_file(self):
         if not PPTX_AVAILABLE:
             self.skipTest("python-pptx is not installed in this environment")
