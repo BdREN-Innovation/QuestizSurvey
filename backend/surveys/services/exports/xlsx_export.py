@@ -118,9 +118,15 @@ class XLSXExportService:
                     worksheet.cell(current_row, 1, row["label"])
                     worksheet.cell(current_row, 2, row["count"])
                     percentage_value = row.get("percentage")
-                    if percentage_value not in ("", None):
+                    if isinstance(percentage_value, (int, float)) and not isinstance(
+                        percentage_value, bool
+                    ):
                         percentage_cell = worksheet.cell(current_row, 3, percentage_value / 100)
                         percentage_cell.number_format = "0.0%"
+                    elif percentage_value not in ("", None):
+                        # Non-numeric third column, e.g. the "Submitted" timestamp
+                        # of a file-upload question.
+                        worksheet.cell(current_row, 3, str(percentage_value))
                     current_row += 1
 
                 if section["table_rows"]:
