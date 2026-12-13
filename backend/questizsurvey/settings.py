@@ -418,6 +418,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "subscriptions.tasks.expire_stale_bkash_transactions",
         "schedule": crontab(minute=15),
     },
+    # Skips itself unless BILLING_MODE is "bdren" and bdren.ai is connected.
+    "subscriptions-report-usage-to-bdren": {
+        "task": "subscriptions.tasks.report_usage_to_bdren",
+        "schedule": crontab(minute=40),
+    },
 }
 
 USE_X_FORWARDED_HOST = env_bool("USE_X_FORWARDED_HOST", not DEBUG)
@@ -549,6 +554,8 @@ BDREN_UPGRADE_URL = os.environ.get(
     "BDREN_UPGRADE_URL", "https://bdren.ai/pricing#subscribe"
 ).strip()
 BDREN_HTTP_TIMEOUT = env_int("BDREN_HTTP_TIMEOUT", 5, minimum=1)
+# Calendar days of the daily usage report; must match bdren.ai's BDREN_USAGE_TIMEZONE.
+BDREN_USAGE_TIMEZONE = os.environ.get("BDREN_USAGE_TIMEZONE", "Asia/Dhaka").strip() or "Asia/Dhaka"
 BDREN_ALLOWANCE_CACHE_SECONDS = env_int("BDREN_ALLOWANCE_CACHE_SECONDS", 600, minimum=0)
 BDREN_ALLOWANCE_STALE_SECONDS = env_int(
     "BDREN_ALLOWANCE_STALE_SECONDS", 24 * 3600, minimum=60

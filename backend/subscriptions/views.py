@@ -1,3 +1,4 @@
+import hmac
 import json
 from functools import wraps
 
@@ -5,7 +6,7 @@ from django.conf import settings
 from django.db import transaction
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 from rest_framework import generics, status
 from rest_framework.decorators import (
     api_view,
@@ -18,7 +19,7 @@ from rest_framework.views import APIView
 
 from questizsurvey.audit import log_audit_event
 
-from . import bdren
+from . import bdren, usage_report
 from .models import Plan
 from .serializers import PlanSerializer, UserSubscriptionSerializer
 from .services import LicenseService
@@ -142,3 +143,19 @@ def bdren_webhook_view(request):
         result=result,
     )
     return JsonResponse({"ok": True, "result": result})
+
+
+@require_GET
+def bdren_usage_summary_view(request):
+    """Survey usage snapshot for bdren.ai's platform Usage page, server to server. bdren.ai sends the product's own
+    key (the one Survey uses to call bdren.ai) in ``X-Product-Key``; anything else is 403."""
+    key = settings.BDREN_PRODUCT_API_KEY
+    if not bdren.is_bdren_mode() or not key or not settings.SSO_ISSUER:
+        return JsonResponse({"detail": "Not found."}, status=404)
+    given = request.headers.get("X-Product-Key", "")
+    if not given or not hmac.compare_digest(given.encode(), key.encode()):
+        log_audit_event(
+            "bdren_usage_summary", outcome="failure", level="warning", request=request, reason="bad_key",
+        )
+        return JsonResponse({"detail": "Forbidden."}, status=403)
+    return JsonResponse(usage_report.usage_snapshot())
